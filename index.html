@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sistemi i Faturimit</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f5f5;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+
+h1,h3{
+    text-align:center;
+}
+
+.invoice-info{
+    display:flex;
+    justify-content:space-between;
+    margin:20px 0;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+input,
+select,
+button{
+    padding:10px;
+}
+
+button{
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+
+.addBtn{
+    background:#28a745;
+}
+
+.newBtn{
+    background:#007bff;
+}
+
+.printBtn{
+    background:#dc3545;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table th,
+table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+.summary{
+    margin-top:20px;
+    text-align:right;
+}
+
+.summary h2{
+    margin-top:10px;
+}
+
+@media print{
+
+    .controls,
+    .newBtn,
+    .printBtn{
+        display:none;
+    }
+
+    body{
+        background:white;
+    }
+
+    .container{
+        box-shadow:none;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>STEAK HOUSE</h1>
+    <h3>Faturë Tatimore</h3>
+
+    <div class="invoice-info">
+        <div>
+            <strong>ID:</strong>
+            <span id="invoiceNo"></span>
+        </div>
+
+        <div>
+            <strong>Data:</strong>
+            <span id="invoiceDate"></span>
+        </div>
+    </div>
+
+    <input
+        type="text"
+        id="customer"
+        placeholder="Emri i klientit">
+
+    <br><br>
+
+    <div class="controls">
+
+        <select id="product">
+
+            <option value="1800">Biftek i skuqur në të kundërt - 1800</option>
+            <option value="2100">Biftek Picanha - 2100</option>
+            <option value="1950">Biftek me salcë hudhre - 1950</option>
+            <option value="3400">Biftek Ribeye - 3400</option>
+
+            <option value="100">Ujë Mineral - 100</option>
+            <option value="120">Ujë me Gaz - 120</option>
+            <option value="250">Coca Cola - 250</option>
+            <option value="350">Red Bull - 350</option>
+
+            <option value="300">Patate të Skuqura - 300</option>
+
+            <option value="450">Cheesecake - 450</option>
+            <option value="500">Brownie - 500</option>
+            <option value="450">Tiramisu - 450</option>
+
+        </select>
+
+        <input
+            type="number"
+            id="qty"
+            min="1"
+            value="1">
+
+        <button class="addBtn"
+                onclick="addItem()">
+            Shto Produkt
+        </button>
+
+    </div>
+
+    <h4 id="customerName"></h4>
+
+    <table>
+
+        <thead>
+        <tr>
+            <th>Produkti</th>
+            <th>Sasia</th>
+            <th>Çmimi</th>
+            <th>Totali</th>
+        </tr>
+        </thead>
+
+        <tbody id="billBody">
+
+        </tbody>
+
+    </table>
+
+    <div class="summary">
+
+        <p>
+            Nën Totali:
+            <strong id="subtotal">0</strong> Lek
+        </p>
+
+        <p>
+            TVSH (20%):
+            <strong id="vat">0</strong> Lek
+        </p>
+
+        <h2>
+            Totali:
+            <span id="grandTotal">0</span> Lek
+        </h2>
+
+    </div>
+
+    <br>
+
+    <button class="newBtn"
+            onclick="newInvoice()">
+        Faturë e Re
+    </button>
+
+    <button class="printBtn"
+            onclick="window.print()">
+        Printo Faturën
+    </button>
+
+</div>
+
+<script>
+
+let subtotal = 0;
+let invoiceCounter = 1000;
+
+generateInvoice();
+
+function generateInvoice(){
+
+    document.getElementById("invoiceNo").innerText =
+    "INV-2026-" + invoiceCounter;
+
+    document.getElementById("invoiceDate").innerText =
+    new Date().toLocaleString();
+
+}
+
+function addItem(){
+
+    const product =
+    document.getElementById("product");
+
+    const name =
+    product.options[product.selectedIndex].text;
+
+    const price =
+    parseFloat(product.value);
+
+    const qty =
+    parseInt(document.getElementById("qty").value);
+
+    const total =
+    price * qty;
+
+    subtotal += total;
+
+    document.getElementById("customerName").innerText =
+    "Klienti: " +
+    document.getElementById("customer").value;
+
+    document.getElementById("billBody").innerHTML +=
+    `
+    <tr>
+        <td>${name}</td>
+        <td>${qty}</td>
+        <td>${price} Lek</td>
+        <td>${total} Lek</td>
+    </tr>
+    `;
+
+    calculate();
+}
+
+function calculate(){
+
+    let vat =
+    subtotal * 0.20;
+
+    let grandTotal =
+    subtotal + vat;
+
+    document.getElementById("subtotal").innerText =
+    subtotal.toFixed(0);
+
+    document.getElementById("vat").innerText =
+    vat.toFixed(0);
+
+    document.getElementById("grandTotal").innerText =
+    grandTotal.toFixed(0);
+}
+
+function newInvoice(){
+
+    invoiceCounter++;
+
+    subtotal = 0;
+
+    document.getElementById("billBody").innerHTML = "";
+
+    document.getElementById("customer").value = "";
+
+    document.getElementById("customerName").innerText = "";
+
+    document.getElementById("subtotal").innerText = "0";
+
+    document.getElementById("vat").innerText = "0";
+
+    document.getElementById("grandTotal").innerText = "0";
+
+    generateInvoice();
+
+}
+
+</script>
+
+</body>
+</html>
